@@ -1,0 +1,73 @@
+{
+  "name": "Hospital Booking Notification Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "hospital-booking",
+        "httpMethod": "POST",
+        "responseMode": "lastNode"
+      },
+      "id": "WebhookNode",
+      "name": "Booking Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [240, 280]
+    },
+    {
+      "parameters": {
+        "keepOnlySet": true,
+        "values": {
+          "string": [
+            {
+              "name": "message",
+              "value": "New booking received for {{$json[\"booking\"][\"patient_name\"]}} with {{$json[\"booking\"][\"doctor_name\"]}} on {{$json[\"booking\"][\"appointment_date\"]}} at {{$json[\"booking\"][\"slot\"]}}"
+            }
+          ]
+        }
+      },
+      "id": "SetMessage",
+      "name": "Format Booking Message",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 2,
+      "position": [520, 280]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{ \"status\": \"received\", \"message\": \"Booking pushed to n8n workflow.\" }"
+      },
+      "id": "RespondNode",
+      "name": "Respond to App",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [810, 280]
+    }
+  ],
+  "connections": {
+    "Booking Webhook": {
+      "main": [
+        [
+          {
+            "node": "Format Booking Message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format Booking Message": {
+      "main": [
+        [
+          {
+            "node": "Respond to App",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {},
+  "versionId": "hospital-booking-v1"
+}
